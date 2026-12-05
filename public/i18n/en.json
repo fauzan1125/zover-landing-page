@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "ZoVer (Zone Overlay) - Multi-Platform Live Stream Overlay for OBS Studio",
+    "description": "One local Windows hub for Kick, YouTube, and TikTok live chat, Indonesian TTS reader, and five OBS Browser Source widgets."
+  },
+  "nav": {
+    "features": "Features",
+    "widgets": "OBS Widgets",
+    "download": "Download",
+    "faq": "FAQ",
+    "themeToggle": "Toggle light or dark theme",
+    "langLabel": "Language selector"
+  },
+  "hero": {
+    "eyebrow": "Windows 10 / 11 • Local on 127.0.0.1 • MIT Open Source",
+    "headline": "One overlay for your live chat, alerts, and voice.",
+    "subtitle": "Bring Kick, YouTube, and TikTok comments into OBS Studio with Indonesian Mbak Google text-to-speech, with no required API keys and no terminal setup.",
+    "ctaPending": "v3.0.0 release is being prepared",
+    "ctaReady": "Download ZoVer v{version} (.exe)",
+    "ctaGithub": "View GitHub repository",
+    "metaPending": "Windows Installer v3.0.0 (~48 MB) • Public release is being prepared",
+    "metaReady": "Windows Installer v{version} (~48 MB) • Bundled portable Node.js for TikTok",
+    "downloadsTotal": "Total downloads: {count}",
+    "pendingNotice": "The public installer is not published on GitHub Releases yet. Release v3.0.0 is finishing final testing."
+  },
+  "runningText": {
+    "kicker": "RUNNING TEXT PREVIEW",
+    "title": "Rotating info slides with a vertical flip transition.",
+    "desc": "Show schedules, donation goals, or subathon updates on stream without fast sideways scrolling tickers. Each slide flips automatically every 3 seconds in OBS.",
+    "pause": "Pause slides",
+    "resume": "Play slides",
+    "stageLabel": "OBS Studio green screen simulation stage",
+    "slides": [
+      {
+        "line1": "Welcome to the live stream!",
+        "line2": "Thanks for hanging out today"
+      },
+      {
+        "line1": "Subathon",
+        "line2": "1k = 1 minute"
+      },
+      {
+        "line1": "20 Likes Bonus",
+        "line2": "Tap the screen to keep it going"
+      },
+      {
+        "line1": "Mic Donation Goal",
+        "line2": "Help upgrade stream audio"
+      },
+      {
+        "line1": "Lets go",
+        "line2": "Keep the momentum going"
+      }
+    ]
+  },
+  "features": {
+    "kicker": "CORE CAPABILITIES",
+    "title": "Built for streamers, not server administrators.",
+    "items": [
+      {
+        "tag": "MULTI-PLATFORM",
+        "title": "Kick, YouTube, and TikTok in one panel",
+        "desc": "YouTube connects from a live stream link with no required API key. TikTok runs out of the box through a portable Node.js worker bundled inside the installer."
+      },
+      {
+        "tag": "SERIAL TTS",
+        "title": "Indonesian TTS with a single-voice queue",
+        "desc": "Incoming comments are spoken one at a time in order, filtering symbol spam and command prefixes while preventing duplicate audio across OBS scene switches."
+      },
+      {
+        "tag": "LIGHTWEIGHT CORE",
+        "title": "Local Rust core engine on 127.0.0.1",
+        "desc": "Runs locally on your PC without sending stream account data to third-party servers. Engineered to stay light on memory for laptops and mid-range streaming PCs."
+      },
+      {
+        "tag": "SAFE UPGRADES",
+        "title": "In-place updates preserve your files",
+        "desc": "When you update from the dashboard notification banner, your config.json and custom alert files inside media/alerts remain untouched."
+      }
+    ]
+  },
+  "widgets": {
+    "kicker": "5 OBS WIDGETS",
+    "title": "Five Browser Source widgets ready for OBS.",
+    "subtitle": "Add each widget to OBS Studio as a Browser Source. You can copy each widget URL directly inside the ZoVer dashboard once the app is running.",
+    "badge": "Browser Source",
+    "items": [
+      {
+        "name": "Chat",
+        "desc": "Transparent real-time chat box combining messages from Kick, YouTube, and TikTok with five visual themes."
+      },
+      {
+        "name": "Alert",
+        "desc": "Full-screen alerts for subscribers, followers, and gifts with GIF, MP4/WebM video, and MP3 sound support."
+      },
+      {
+        "name": "Chalert",
+        "desc": "Dynamic pill widget at the top or bottom of your frame combining live chat and priority alerts in a compact space."
+      },
+      {
+        "name": "Viewcount",
+        "desc": "Combined live viewer counter across Kick, YouTube, and TikTok inside a single transparent bar."
+      },
+      {
+        "name": "Running Text",
+        "desc": "Vertical flip card banner for scheduled announcements, subathon rules, or social links."
+      }
+    ]
+  },
+  "download": {
+    "kicker": "DOWNLOAD & SPECS",
+    "title": "One Windows installer, controlled from the System Tray.",
+    "desc": "No separate Node.js installation and no batch terminals to keep open. Installs cleanly to your local user folder without requiring administrator privileges.",
+    "specsTitle": "System Requirements",
+    "specs": [
+      "Windows 10 or Windows 11 (64-bit)",
+      "Single installer ZoVer_Installer_v3.0.0.exe (~48 MB)",
+      "Portable Node.js runtime bundled for TikTok Live",
+      "OBS Studio v28+ (Browser Source) and a modern Chromium browser"
+    ]
+  },
+  "faq": {
+    "kicker": "FAQ",
+    "title": "Common questions.",
+    "items": [
+      {
+        "q": "Do I need a YouTube API key to read live chat?",
+        "a": "No. Paste your YouTube live stream link or video ID in the ZoVer dashboard with no API key and no OBS stream key."
+      },
+      {
+        "q": "Do I need to install Node.js separately for TikTok Live?",
+        "a": "No. A portable Node.js runtime and the TikTok worker dependencies are already bundled inside the ZoVer Windows installer."
+      },
+      {
+        "q": "Will my custom alerts and settings be erased when updating?",
+        "a": "No. The ZoVer installer preserves config.json and all user files inside media/alerts during both upgrades and uninstalls."
+      },
+      {
+        "q": "Is my chat or account data sent to an external server?",
+        "a": "No. The ZoVer server binds strictly to 127.0.0.1:8765 on your PC. Outbound requests to GitHub are used only to check for new release versions."
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "ZoVer (Zone Overlay) • MIT License",
+    "source": "Source on GitHub",
+    "note": "Total download counts come from GitHub Releases asset statistics and include all installer downloads."
+  }
+}

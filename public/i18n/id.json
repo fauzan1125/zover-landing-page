@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "ZoVer (Zone Overlay) - Overlay Live Stream Multi-Platform untuk OBS Studio",
+    "description": "Satu hub lokal di Windows untuk live chat Kick, YouTube, dan TikTok, pembaca komentar suara Mbak Google, serta lima widget OBS Browser Source."
+  },
+  "nav": {
+    "features": "Fitur",
+    "widgets": "Widget OBS",
+    "download": "Unduh",
+    "faq": "FAQ",
+    "themeToggle": "Ubah tema terang atau gelap",
+    "langLabel": "Pilihan bahasa"
+  },
+  "hero": {
+    "eyebrow": "Windows 10 / 11 • Lokal di 127.0.0.1 • MIT Open Source",
+    "headline": "Satu overlay untuk chat, alert, dan suara live stream Anda.",
+    "subtitle": "Satukan komentar Kick, YouTube, dan TikTok ke dalam OBS Studio lengkap dengan pembaca komentar suara Mbak Google Bahasa Indonesia, tanpa API key wajib dan tanpa terminal.",
+    "ctaPending": "Rilis v3.0.0 sedang disiapkan",
+    "ctaReady": "Unduh ZoVer v{version} (.exe)",
+    "ctaGithub": "Lihat repositori GitHub",
+    "metaPending": "Installer Windows v3.0.0 (±48 MB) • Rilis publik sedang disiapkan",
+    "metaReady": "Installer Windows v{version} (±48 MB) • Node.js portable terpaket untuk TikTok",
+    "downloadsTotal": "Total unduhan: {count}",
+    "pendingNotice": "Installer publik belum tersedia di GitHub Releases. Rilis v3.0.0 sedang dalam tahap uji coba akhir."
+  },
+  "runningText": {
+    "kicker": "PREVIEW RUNNING TEXT",
+    "title": "Slide info bergantian dengan transisi flip vertikal.",
+    "desc": "Tampilkan jadwal, target donasi, atau pengumuman subathon di layar stream tanpa teks berjalan menyamping yang melelahkan mata. Tiap slide berganti otomatis setiap 3 detik di OBS.",
+    "pause": "Jeda slide",
+    "resume": "Putar slide",
+    "stageLabel": "Simulasi latar green screen OBS Studio",
+    "slides": [
+      {
+        "line1": "Selamat datang di live stream!",
+        "line2": "Terima kasih sudah mampir hari ini"
+      },
+      {
+        "line1": "Subathon",
+        "line2": "1k = 1 menit"
+      },
+      {
+        "line1": "Bansos 20 Like",
+        "line2": "Tap layar biar makin rame"
+      },
+      {
+        "line1": "Target Donasi Mic",
+        "line2": "Bantu upgrade audio stream"
+      },
+      {
+        "line1": "Lets go",
+        "line2": "Gas terus sampai selesai"
+      }
+    ]
+  },
+  "features": {
+    "kicker": "FUNGSI INTI",
+    "title": "Dibangun untuk streamer awam, bukan untuk operator server.",
+    "items": [
+      {
+        "tag": "MULTI-PLATFORM",
+        "title": "Kick, YouTube, dan TikTok dalam satu panel",
+        "desc": "YouTube cukup tempel tautan siaran tanpa API key wajib. TikTok berjalan langsung lewat worker Node.js portable yang sudah terpaket di dalam installer."
+      },
+      {
+        "tag": "SUARA INDONESIA",
+        "title": "TTS Mbak Google dengan antrean anti-dobel",
+        "desc": "Komentar dibacakan berurutan sesuai antrean, menyaring spam simbol dan awalan perintah, serta memblokir suara dobel saat scene OBS berpindah."
+      },
+      {
+        "tag": "ARSITEKTUR RINGAN",
+        "title": "Core engine Rust lokal di 127.0.0.1",
+        "desc": "Berjalan sepenuhnya di komputer Anda tanpa mengirim data akun ke server luar. Dirancang hemat memori untuk laptop gaming maupun PC streaming kelas menengah."
+      },
+      {
+        "tag": "UPGRADE AMAN",
+        "title": "Pembaruan in-place melindungi file Anda",
+        "desc": "Saat memperbarui versi lewat notifikasi dashboard, config.json dan seluruh file suara atau gambar alert kustom di media/alerts tetap utuh."
+      }
+    ]
+  },
+  "widgets": {
+    "kicker": "5 WIDGET OBS",
+    "title": "Lima widget Browser Source siap pakai.",
+    "subtitle": "Setiap widget ditambahkan ke OBS Studio sebagai Browser Source. Alamat URL masing-masing widget dapat disalin langsung dari dalam dashboard ZoVer setelah aplikasi dijalankan.",
+    "badge": "Browser Source",
+    "items": [
+      {
+        "name": "Chat",
+        "desc": "Kotak obrolan transparan real-time yang menggabungkan pesan Kick, YouTube, dan TikTok dengan lima pilihan tema."
+      },
+      {
+        "name": "Alert",
+        "desc": "Notifikasi layar penuh untuk subscriber, follower, dan gift lengkap dengan dukungan gambar GIF, video MP4/WebM, serta audio MP3."
+      },
+      {
+        "name": "Chalert",
+        "desc": "Kapsul dinamis di bagian atas atau bawah layar yang memadukan chat masuk dan alert prioritas dalam satu ruang ringkas."
+      },
+      {
+        "name": "Viewcount",
+        "desc": "Penghitung penonton aktif gabungan dari Kick, YouTube, dan TikTok dalam satu bilah transparan."
+      },
+      {
+        "name": "Running Text",
+        "desc": "Banner info bergaya kartu slide vertikal dengan pergantian teks terjadwal untuk promo, target subathon, atau sosial media."
+      }
+    ]
+  },
+  "download": {
+    "kicker": "UNDUH & SPESIFIKASI",
+    "title": "Satu installer Windows, langsung jalan dari System Tray.",
+    "desc": "Tidak perlu memasang Node.js secara terpisah atau menjalankan file batch di terminal. Instalasi masuk ke folder pengguna tanpa meminta hak akses administrator.",
+    "specsTitle": "Kebutuhan Sistem",
+    "specs": [
+      "Windows 10 atau Windows 11 (64-bit)",
+      "Installer tunggal ZoVer_Installer_v3.0.0.exe (±48 MB)",
+      "Node.js portable sudah terpaket untuk koneksi TikTok Live",
+      "OBS Studio v28+ (Browser Source) dan browser Chromium modern"
+    ]
+  },
+  "faq": {
+    "kicker": "TANYA JAWAB",
+    "title": "Pertanyaan yang sering diajukan.",
+    "items": [
+      {
+        "q": "Apakah saya perlu membuat API key YouTube untuk membaca live chat?",
+        "a": "Tidak. Anda cukup memasukkan tautan atau ID video live YouTube di dashboard ZoVer tanpa API key dan tanpa stream key OBS."
+      },
+      {
+        "q": "Apakah TikTok Live membutuhkan instalasi Node.js terpisah?",
+        "a": "Tidak. Node.js portable dan dependensi worker TikTok sudah dibundel langsung di dalam installer Windows ZoVer."
+      },
+      {
+        "q": "Apakah file alert dan pengaturan saya akan hilang saat update?",
+        "a": "Tidak. Installer ZoVer melindungi config.json dan seluruh file di folder media/alerts saat proses upgrade maupun uninstall."
+      },
+      {
+        "q": "Apakah data obrolan atau akun saya dikirim ke server luar?",
+        "a": "Tidak. Server ZoVer hanya mendengar di alamat lokal 127.0.0.1:8765 pada PC Anda. Koneksi keluar ke GitHub hanya dipakai untuk memeriksa rilis versi terbaru."
+      }
+    ]
+  },
+  "footer": {
+    "tagline": "ZoVer (Zone Overlay) • Lisensi MIT",
+    "source": "Kode sumber di GitHub",
+    "note": "Angka total unduhan diambil dari statistik asset GitHub Releases dan mencerminkan seluruh unduhan file rilis."
+  }
+}

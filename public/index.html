@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="meta.title">ZoVer (Zone Overlay) - Overlay Live Stream Multi-Platform untuk OBS Studio</title>
+  <meta name="description" content="Satu hub lokal di Windows untuk live chat Kick, YouTube, dan TikTok, pembaca komentar suara Mbak Google, serta lima widget OBS Browser Source.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('zover_landing_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="ZoVer">
+        <img src="assets/zover-logo-light.png" alt="ZoVer" class="brand-logo logo-light" width="128" height="28">
+        <img src="assets/zover-logo-dark.png" alt="ZoVer" class="brand-logo logo-dark" width="128" height="28">
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a href="#features" data-i18n="nav.features">Fitur</a>
+        <a href="#widgets" data-i18n="nav.widgets">Widget OBS</a>
+        <a href="#download" data-i18n="nav.download">Unduh</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch" role="group" data-i18n-aria="nav.langLabel" aria-label="Pilihan bahasa">
+          <button type="button" class="lang-btn" id="btn-lang-id" data-lang="id" aria-pressed="true">ID</button>
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="theme-toggle" id="btn-theme-toggle" data-i18n-aria="nav.themeToggle" aria-label="Ubah tema terang atau gelap">
+          <span class="theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="container hero-inner">
+        <div class="hero-mark">
+          <img src="assets/zover-logo-light.png" alt="Logo ZoVer" class="hero-logo logo-light" width="320" height="71">
+          <img src="assets/zover-logo-dark.png" alt="Logo ZoVer" class="hero-logo logo-dark" width="320" height="71">
+        </div>
+        <p class="hero-eyebrow" data-i18n="hero.eyebrow">Windows 10 / 11 • Lokal di 127.0.0.1 • MIT Open Source</p>
+        <h1 class="hero-title" data-i18n="hero.headline">Satu overlay untuk chat, alert, dan suara live stream Anda.</h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">Satukan komentar Kick, YouTube, dan TikTok ke dalam OBS Studio lengkap dengan pembaca komentar suara Mbak Google Bahasa Indonesia, tanpa API key wajib dan tanpa terminal.</p>
+
+        <div class="hero-actions">
+          <a id="hero-download-btn" class="btn-primary is-pending" href="#download" aria-disabled="true">
+            <span data-i18n="hero.ctaPending">Rilis v3.0.0 sedang disiapkan</span>
+          </a>
+          <a class="btn-secondary" href="https://github.com/fauzan1125/Zover_Overlay_Zone" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaGithub">Lihat repositori GitHub</a>
+        </div>
+
+        <p id="hero-release-meta" class="hero-meta" data-i18n="hero.metaPending">Installer Windows v3.0.0 (±48 MB) • Rilis publik sedang disiapkan</p>
+        <p id="hero-download-count" class="hero-count" hidden></p>
+        <p id="pending-notice" class="pending-notice" hidden data-i18n="hero.pendingNotice">Installer publik belum tersedia di GitHub Releases. Rilis v3.0.0 sedang dalam tahap uji coba akhir.</p>
+      </div>
+    </section>
+
+    <!-- Running Text Green Screen Demo -->
+    <section class="section-band section-demo" aria-labelledby="demo-heading">
+      <div class="container demo-grid">
+        <div class="demo-copy">
+          <p class="section-kicker" data-i18n="runningText.kicker">PREVIEW RUNNING TEXT</p>
+          <h2 id="demo-heading" class="section-title" data-i18n="runningText.title">Slide info bergantian dengan transisi flip vertikal.</h2>
+          <p class="section-desc" data-i18n="runningText.desc">Tampilkan jadwal, target donasi, atau pengumuman subathon di layar stream tanpa teks berjalan menyamping yang melelahkan mata. Tiap slide berganti otomatis setiap 3 detik di OBS.</p>
+
+          <div class="demo-controls">
+            <button type="button" id="btn-rt-toggle" class="btn-outline" data-i18n="runningText.pause">Jeda slide</button>
+            <div class="rt-dots" id="rt-dots" role="tablist" aria-label="Slide Running Text"></div>
+          </div>
+        </div>
+
+        <div class="demo-stage-wrap">
+          <div class="rt-stage" data-i18n-aria="runningText.stageLabel" aria-label="Simulasi latar green screen OBS Studio">
+            <div class="rt-pill is-visible" id="rt-pill">
+              <span class="rt-line-1" id="rt-line-1">Selamat datang di live stream!</span>
+              <span class="rt-line-2" id="rt-line-2">Terima kasih sudah mampir hari ini</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="features" class="section-band">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="features.kicker">FUNGSI INTI</p>
+          <h2 class="section-title" data-i18n="features.title">Dibangun untuk streamer awam, bukan untuk operator server.</h2>
+        </div>
+
+        <div class="features-grid" id="features-grid">
+          <article class="feature-row">
+            <span class="feature-tag" data-i18n="features.items.0.tag">MULTI-PLATFORM</span>
+            <h3 data-i18n="features.items.0.title">Kick, YouTube, dan TikTok dalam satu panel</h3>
+            <p data-i18n="features.items.0.desc">YouTube cukup tempel tautan siaran tanpa API key wajib. TikTok berjalan langsung lewat worker Node.js portable yang sudah terpaket di dalam installer.</p>
+          </article>
+          <article class="feature-row">
+            <span class="feature-tag" data-i18n="features.items.1.tag">SUARA INDONESIA</span>
+            <h3 data-i18n="features.items.1.title">TTS Mbak Google dengan antrean anti-dobel</h3>
+            <p data-i18n="features.items.1.desc">Komentar dibacakan berurutan sesuai antrean, menyaring spam simbol dan awalan perintah, serta memblokir suara dobel saat scene OBS berpindah.</p>
+          </article>
+          <article class="feature-row">
+            <span class="feature-tag" data-i18n="features.items.2.tag">ARSITEKTUR RINGAN</span>
+            <h3 data-i18n="features.items.2.title">Core engine Rust lokal di 127.0.0.1</h3>
+            <p data-i18n="features.items.2.desc">Berjalan sepenuhnya di komputer Anda tanpa mengirim data akun ke server luar. Dirancang hemat memori untuk laptop gaming maupun PC streaming kelas menengah.</p>
+          </article>
+          <article class="feature-row">
+            <span class="feature-tag" data-i18n="features.items.3.tag">UPGRADE AMAN</span>
+            <h3 data-i18n="features.items.3.title">Pembaruan in-place melindungi file Anda</h3>
+            <p data-i18n="features.items.3.desc">Saat memperbarui versi lewat notifikasi dashboard, config.json dan seluruh file suara atau gambar alert kustom di media/alerts tetap utuh.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 OBS Widgets -->
+    <section id="widgets" class="section-band section-surface">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="widgets.kicker">5 WIDGET OBS</p>
+          <h2 class="section-title" data-i18n="widgets.title">Lima widget Browser Source siap pakai.</h2>
+          <p class="section-desc" data-i18n="widgets.subtitle">Setiap widget ditambahkan ke OBS Studio sebagai Browser Source. Alamat URL masing-masing widget dapat disalin langsung dari dalam dashboard ZoVer setelah aplikasi dijalankan.</p>
+        </div>
+
+        <div class="widgets-grid">
+          <article class="widget-item">
+            <div class="widget-top">
+              <h3 data-i18n="widgets.items.0.name">Chat</h3>
+              <span class="widget-badge" data-i18n="widgets.badge">Browser Source</span>
+            </div>
+            <p data-i18n="widgets.items.0.desc">Kotak obrolan transparan real-time yang menggabungkan pesan Kick, YouTube, dan TikTok dengan lima pilihan tema.</p>
+          </article>
+
+          <article class="widget-item">
+            <div class="widget-top">
+              <h3 data-i18n="widgets.items.1.name">Alert</h3>
+              <span class="widget-badge" data-i18n="widgets.badge">Browser Source</span>
+            </div>
+            <p data-i18n="widgets.items.1.desc">Notifikasi layar penuh untuk subscriber, follower, dan gift lengkap dengan dukungan gambar GIF, video MP4/WebM, serta audio MP3.</p>
+          </article>
+
+          <article class="widget-item widget-item-wide">
+            <div class="widget-top">
+              <h3 data-i18n="widgets.items.2.name">Chalert</h3>
+              <span class="widget-badge" data-i18n="widgets.badge">Browser Source</span>
+            </div>
+            <p data-i18n="widgets.items.2.desc">Kapsul dinamis di bagian atas atau bawah layar yang memadukan chat masuk dan alert prioritas dalam satu ruang ringkas.</p>
+          </article>
+
+          <article class="widget-item">
+            <div class="widget-top">
+              <h3 data-i18n="widgets.items.3.name">Viewcount</h3>
+              <span class="widget-badge" data-i18n="widgets.badge">Browser Source</span>
+            </div>
+            <p data-i18n="widgets.items.3.desc">Penghitung penonton aktif gabungan dari Kick, YouTube, dan TikTok dalam satu bilah transparan.</p>
+          </article>
+
+          <article class="widget-item">
+            <div class="widget-top">
+              <h3 data-i18n="widgets.items.4.name">Running Text</h3>
+              <span class="widget-badge" data-i18n="widgets.badge">Browser Source</span>
+            </div>
+            <p data-i18n="widgets.items.4.desc">Banner info bergaya kartu slide vertikal dengan pergantian teks terjadwal untuk promo, target subathon, atau sosial media.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Requirements -->
+    <section id="download" class="section-band">
+      <div class="container download-grid">
+        <div class="download-copy">
+          <p class="section-kicker" data-i18n="download.kicker">UNDUH & SPESIFIKASI</p>
+          <h2 class="section-title" data-i18n="download.title">Satu installer Windows, langsung jalan dari System Tray.</h2>
+          <p class="section-desc" data-i18n="download.desc">Tidak perlu memasang Node.js secara terpisah atau menjalankan file batch di terminal. Instalasi masuk ke folder pengguna tanpa meminta hak akses administrator.</p>
+
+          <div class="download-cta-row">
+            <a id="section-download-btn" class="btn-primary is-pending" href="#download" aria-disabled="true">
+              <span data-i18n="hero.ctaPending">Rilis v3.0.0 sedang disiapkan</span>
+            </a>
+          </div>
+          <p id="section-download-meta" class="hero-meta" data-i18n="hero.metaPending">Installer Windows v3.0.0 (±48 MB) • Rilis publik sedang disiapkan</p>
+          <p id="section-download-count" class="hero-count" hidden></p>
+        </div>
+
+        <div class="specs-box">
+          <h3 data-i18n="download.specsTitle">Kebutuhan Sistem</h3>
+          <ul class="specs-list">
+            <li data-i18n="download.specs.0">Windows 10 atau Windows 11 (64-bit)</li>
+            <li data-i18n="download.specs.1">Installer tunggal ZoVer_Installer_v3.0.0.exe (±48 MB)</li>
+            <li data-i18n="download.specs.2">Node.js portable sudah terpaket untuk koneksi TikTok Live</li>
+            <li data-i18n="download.specs.3">OBS Studio v28+ (Browser Source) dan browser Chromium modern</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-band section-surface">
+      <div class="container faq-container">
+        <div class="section-head">
+          <p class="section-kicker" data-i18n="faq.kicker">TANYA JAWAB</p>
+          <h2 class="section-title" data-i18n="faq.title">Pertanyaan yang sering diajukan.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faq.items.0.q">Apakah saya perlu membuat API key YouTube untuk membaca live chat?</summary>
+            <p data-i18n="faq.items.0.a">Tidak. Anda cukup memasukkan tautan atau ID video live YouTube di dashboard ZoVer tanpa API key dan tanpa stream key OBS.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.items.1.q">Apakah TikTok Live membutuhkan instalasi Node.js terpisah?</summary>
+            <p data-i18n="faq.items.1.a">Tidak. Node.js portable dan dependensi worker TikTok sudah dibundel langsung di dalam installer Windows ZoVer.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.items.2.q">Apakah file alert dan pengaturan saya akan hilang saat update?</summary>
+            <p data-i18n="faq.items.2.a">Tidak. Installer ZoVer melindungi config.json dan seluruh file di folder media/alerts saat proses upgrade maupun uninstall.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq.items.3.q">Apakah data obrolan atau akun saya dikirim ke server luar?</summary>
+            <p data-i18n="faq.items.3.a">Tidak. Server ZoVer hanya mendengar di alamat lokal 127.0.0.1:8765 pada PC Anda. Koneksi keluar ke GitHub hanya dipakai untuk memeriksa rilis versi terbaru.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span data-i18n="footer.tagline">ZoVer (Zone Overlay) • Lisensi MIT</span>
+        <a href="https://github.com/fauzan1125/Zover_Overlay_Zone" target="_blank" rel="noopener noreferrer" data-i18n="footer.source">Kode sumber di GitHub</a>
+      </div>
+      <p class="footer-note" data-i18n="footer.note">Angka total unduhan diambil dari statistik asset GitHub Releases dan mencerminkan seluruh unduhan file rilis.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script type="text/javascript" src="https://storage.sociabuzz.com/storage/js/main/buttononwebsite/index.min.js"></script>
+  <script>sbBoW.draw("lazuri1125","YmVsaWluIGtvcGk","position-bottom-right","#0d8cd0","#FFFFFF")</script>
+</body>
+</html>
