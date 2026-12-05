@@ -1,8 +1,8 @@
 # ZoVer Landing Page (Rust + Vercel)
 
-Halaman arahan resmi untuk **ZoVer (Zone Overlay)** dengan arsitektur **100% Rust Standalone Axum Server**:
-- **Produksi (Vercel):** 1 server Axum mandiri di `src/main.rs` (Application Preset: **Rust**) yang menyematkan aset statis `public/` via `rust-embed` dan melayani seluruh route (`/`, `/api/version`, `/api/downloads`, `/download`, dan file statis).
-- **Preview lokal (Windows):** binary yang sama dijalankan langsung lewat `cargo run --bin zover-landing`.
+Halaman arahan resmi untuk **ZoVer (Zone Overlay)** dengan arsitektur **100% Rust**:
+- **Produksi (Vercel):** 3 fungsi serverless Rust berbasis `vercel_runtime = "2"` di `api/` (`version.rs`, `downloads.rs`, `download.rs`) + file statis di `public/`.
+- **Preview lokal (Windows):** server Axum + `rust-embed` di `src/bin/zover_landing.rs` (`cargo run --bin zover-landing`).
 
 ## Struktur
 
@@ -11,9 +11,14 @@ zover-landing-page/
 ├── Cargo.toml
 ├── Cargo.lock
 ├── vercel.json
+├── api/
+│   ├── version.rs      # GET /api/version (proxy GitHub Release & web fallback)
+│   ├── downloads.rs    # GET /api/downloads (total download_count seluruh release)
+│   └── download.rs     # GET /download (302 redirect ke asset .exe terbaru)
 ├── src/
-│   ├── lib.rs          # Logika GitHub Releases API, cache in-memory 1 jam, & unit test
-│   └── main.rs         # Standalone Axum server + rust-embed untuk Vercel & lokal
+│   ├── lib.rs          # Logika GitHub Releases API, web fallback, cache 1 jam, & unit test
+│   └── bin/
+│       └── zover_landing.rs  # Server Axum lokal untuk preview & pengujian
 └── public/
     ├── index.html
     ├── styles.css

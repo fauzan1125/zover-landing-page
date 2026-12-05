@@ -40,22 +40,28 @@ async fn main() {
 }
 
 async fn api_version() -> impl IntoResponse {
+    let data = get_latest_version().await;
+    let cache_ctrl = if data.release_available {
+        "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+    } else {
+        "no-store"
+    };
     (
-        [(
-            header::CACHE_CONTROL,
-            "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
-        )],
-        Json(get_latest_version().await),
+        [(header::CACHE_CONTROL, cache_ctrl)],
+        Json(data),
     )
 }
 
 async fn api_downloads() -> impl IntoResponse {
+    let data = get_total_downloads().await;
+    let cache_ctrl = if data.available {
+        "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+    } else {
+        "no-store"
+    };
     (
-        [(
-            header::CACHE_CONTROL,
-            "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
-        )],
-        Json(get_total_downloads().await),
+        [(header::CACHE_CONTROL, cache_ctrl)],
+        Json(data),
     )
 }
 

@@ -55,21 +55,36 @@ fn http_client() -> &'static reqwest::Client {
     })
 }
 
+fn github_token() -> Option<String> {
+    std::env::var("GITHUB_TOKEN")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
 #[cfg(target_os = "windows")]
-async fn fetch_json_text(url: &str) -> Option<String> {
+async fn fetch_url_text(url: &str, accept: &str) -> Option<String> {
+    let mut args: Vec<String> = vec![
+        "-s".into(),
+        "-f".into(),
+        "-L".into(),
+        "--max-time".into(),
+        "8".into(),
+        "-H".into(),
+        format!("Accept: {}", accept),
+        "-H".into(),
+        "User-Agent: ZoVer-Landing/3.0".into(),
+    ];
+    if url.starts_with("https://api.github.com/") {
+        if let Some(tok) = github_token() {
+            args.push("-H".into());
+            args.push(format!("Authorization: Bearer {}", tok));
+        }
+    }
+    args.push(url.to_string());
+
     let mut cmd = tokio::process::Command::new("curl.exe");
-    cmd.args([
-        "-s",
-        "-f",
-        "-L",
-        "--max-time",
-        "8",
-        "-H",
-        "Accept: application/vnd.github+json",
-        "-H",
-        "User-Agent: ZoVer-Landing/3.0",
-        url,
-    ]);
+    cmd.args(&args);
     cmd.stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
     const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -83,17 +98,161 @@ async fn fetch_json_text(url: &str) -> Option<String> {
     }
 }
 
+#[cfg(target_os = "windows")]
+async fn fetch_json_text(url: &str) -> Option<String> {
+    fetch_url_text(url, "application/vnd.github+json").await
+}
+
 #[cfg(not(target_os = "windows"))]
 async fn fetch_json_text(url: &str) -> Option<String> {
-    match http_client()
+    let mut req = http_client()
         .get(url)
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .await
-    {
+        .header("Accept", "application/vnd.github+json");
+    if url.starts_with("https://api.github.com/") {
+        if let Some(tok) = github_token() {
+            req = req.header("Authorization", format!("Bearer {}", tok));
+        }
+    }
+    match req.send().await {
         Ok(resp) if resp.status().is_success() => resp.text().await.ok(),
         _ => None,
     }
+}
+
+fn extract_tag_from_release_url(url: &str) -> Option<String> {
+    let marker = "/releases/tag/";
+    let idx = url.find(marker)?;
+    let rest = &url[idx + marker.len()..];
+    let raw = rest
+        .split(['?', '#'])
+        .next()
+        .unwrap_or("")
+        .trim()
+        .trim_end_matches('/');
+    if raw.is_empty() {
+        None
+    } else {
+        Some(raw.to_string())
+    }
+}
+
+pub fn parse_expanded_assets_html(tag: &str, html: &str, now: u64) -> Option<VersionResponse> {
+    let clean_tag = tag.trim().trim_end_matches('/');
+    if clean_tag.is_empty() {
+        return None;
+    }
+
+    let prefix = "href=\"/fauzan1125/Zover_Overlay_Zone/releases/download/";
+    let mut chosen: Option<(String, String)> = None;
+    let mut offset = 0;
+
+    while let Some(rel_idx) = html[offset..].find(prefix) {
+        let path_start = offset + rel_idx + "href=\"".len();
+        let Some(end_rel) = html[path_start..].find('"') else {
+            break;
+        };
+        let href = &html[path_start..path_start + end_rel];
+        offset = path_start + end_rel + 1;
+
+        let Some(file_name) = href.rsplit('/').next().filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let lower_name = file_name.to_ascii_lowercase();
+        let full_url = format!("https://github.com{}", href);
+
+        if lower_name.ends_with(".exe") && is_valid_installer_url(&full_url, false) {
+            if lower_name.starts_with("zover_installer_") {
+                chosen = Some((file_name.to_string(), full_url));
+                break;
+            }
+            if chosen.is_none() {
+                chosen = Some((file_name.to_string(), full_url));
+            }
+        }
+    }
+
+    let (installer_name, installer_url) = chosen?;
+    let version = clean_tag.trim_start_matches(['v', 'V']).to_string();
+
+    Some(VersionResponse {
+        release_available: true,
+        tag_name: Some(clean_tag.to_string()),
+        version: Some(version),
+        name: Some(format!("ZoVer {}", clean_tag)),
+        release_url: Some(format!(
+            "https://github.com/fauzan1125/Zover_Overlay_Zone/releases/tag/{}",
+            clean_tag
+        )),
+        installer_name: Some(installer_name),
+        installer_url: Some(installer_url),
+        installer_size: None,
+        cached: false,
+        fetched_at: now,
+    })
+}
+
+#[cfg(target_os = "windows")]
+async fn fetch_latest_via_web_fallback(now: u64) -> Option<VersionResponse> {
+    let mut cmd = tokio::process::Command::new("curl.exe");
+    cmd.args([
+        "-s",
+        "-L",
+        "--max-time",
+        "8",
+        "-A",
+        "ZoVer-Landing/3.0",
+        "-o",
+        "NUL",
+        "-w",
+        "%{url_effective}",
+        "https://github.com/fauzan1125/Zover_Overlay_Zone/releases/latest",
+    ]);
+    cmd.stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    cmd.creation_flags(CREATE_NO_WINDOW);
+
+    let out = cmd.output().await.ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let effective_url = String::from_utf8_lossy(&out.stdout);
+    let tag = extract_tag_from_release_url(effective_url.trim())?;
+    let assets_url = format!(
+        "https://github.com/fauzan1125/Zover_Overlay_Zone/releases/expanded_assets/{}",
+        tag
+    );
+    let html = fetch_url_text(&assets_url, "text/html").await?;
+    parse_expanded_assets_html(&tag, &html, now)
+}
+
+#[cfg(not(target_os = "windows"))]
+async fn fetch_latest_via_web_fallback(now: u64) -> Option<VersionResponse> {
+    let resp = http_client()
+        .get("https://github.com/fauzan1125/Zover_Overlay_Zone/releases/latest")
+        .header("Accept", "text/html")
+        .send()
+        .await
+        .ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let tag = extract_tag_from_release_url(resp.url().as_str())?;
+    let assets_url = format!(
+        "https://github.com/fauzan1125/Zover_Overlay_Zone/releases/expanded_assets/{}",
+        tag
+    );
+    let html_resp = http_client()
+        .get(&assets_url)
+        .header("Accept", "text/html")
+        .send()
+        .await
+        .ok()?;
+    if !html_resp.status().is_success() {
+        return None;
+    }
+    let html = html_resp.text().await.ok()?;
+    parse_expanded_assets_html(&tag, &html, now)
 }
 
 fn resolve_endpoints() -> (String, String, bool) {
@@ -285,9 +444,13 @@ pub async fn get_latest_version() -> VersionResponse {
     };
 
     let (latest_url, _, allow_local_test) = resolve_endpoints();
-    let fetched = fetch_json_text(&latest_url)
+    let mut fetched = fetch_json_text(&latest_url)
         .await
         .and_then(|body| parse_latest_release(&body, now, allow_local_test).ok());
+
+    if fetched.is_none() && !allow_local_test {
+        fetched = fetch_latest_via_web_fallback(now).await;
+    }
 
     match fetched {
         Some(fresh) => {
@@ -435,5 +598,25 @@ mod tests {
         assert!(!res.available);
         assert_eq!(res.total_downloads, None);
         assert_eq!(res.release_count, 0);
+    }
+
+    #[test]
+    fn parse_expanded_assets_html_finds_exe_fallback() {
+        let html = r#"
+        <ul>
+          <li><a href="/fauzan1125/Zover_Overlay_Zone/releases/download/v3.0.0/ZoVer_Installer_v3.0.0.exe" rel="nofollow"><span>ZoVer_Installer_v3.0.0.exe</span></a></li>
+          <li><a href="/fauzan1125/Zover_Overlay_Zone/archive/refs/tags/v3.0.0.zip">Source code</a></li>
+        </ul>
+        "#;
+
+        let res = parse_expanded_assets_html("v3.0.0", html, 1700000000).unwrap();
+        assert!(res.release_available);
+        assert_eq!(res.tag_name.as_deref(), Some("v3.0.0"));
+        assert_eq!(res.version.as_deref(), Some("3.0.0"));
+        assert_eq!(res.installer_name.as_deref(), Some("ZoVer_Installer_v3.0.0.exe"));
+        assert_eq!(
+            res.installer_url.as_deref(),
+            Some("https://github.com/fauzan1125/Zover_Overlay_Zone/releases/download/v3.0.0/ZoVer_Installer_v3.0.0.exe")
+        );
     }
 }

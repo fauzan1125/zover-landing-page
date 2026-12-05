@@ -2,7 +2,7 @@
 name = "zover-landing"
 version = "3.0.0"
 edition = "2021"
-description = "ZoVer Landing Page - Standalone Rust Axum Server (Vercel Native Rust + Local Preview)"
+description = "ZoVer Landing Page - Rust Backend (Vercel Native Runtime + Local Axum Server)"
 
 [lib]
 name = "zover_landing"
@@ -10,7 +10,19 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "zover-landing"
-path = "src/main.rs"
+path = "src/bin/zover_landing.rs"
+
+[[bin]]
+name = "version"
+path = "api/version.rs"
+
+[[bin]]
+name = "downloads"
+path = "api/downloads.rs"
+
+[[bin]]
+name = "download"
+path = "api/download.rs"
 
 [dependencies]
 axum = "0.7"
@@ -22,6 +34,7 @@ mime_guess = "2.0"
 
 [target.'cfg(not(target_os = "windows"))'.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+vercel_runtime = "2"
 
 [profile.release]
 codegen-units = 1
