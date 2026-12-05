@@ -1,22 +1,19 @@
 # ZoVer Landing Page (Rust + Vercel)
 
-Halaman arahan resmi untuk **ZoVer (Zone Overlay)** dengan arsitektur **100% Rust**:
-- **Produksi (Vercel):** 3 fungsi serverless Rust berbasis `vercel_runtime = "2"` di `api/` (`version.rs`, `downloads.rs`, `download.rs`) + file statis di `public/`.
-- **Preview lokal:** server Axum + `rust-embed` di `src/main.rs` (`cargo run --bin zover-landing`).
+Halaman arahan resmi untuk **ZoVer (Zone Overlay)** dengan arsitektur **100% Rust Standalone Axum Server**:
+- **Produksi (Vercel):** 1 server Axum mandiri di `src/main.rs` (Application Preset: **Rust**) yang menyematkan aset statis `public/` via `rust-embed` dan melayani seluruh route (`/`, `/api/version`, `/api/downloads`, `/download`, dan file statis).
+- **Preview lokal (Windows):** binary yang sama dijalankan langsung lewat `cargo run --bin zover-landing`.
 
 ## Struktur
 
 ```text
-landing-page/
+zover-landing-page/
 ├── Cargo.toml
+├── Cargo.lock
 ├── vercel.json
-├── api/
-│   ├── version.rs      # GET /api/version (proxy & cache /releases/latest 1 jam)
-│   ├── downloads.rs    # GET /api/downloads (total download_count seluruh release)
-│   └── download.rs     # GET /download (302 redirect ke asset .exe terbaru)
 ├── src/
 │   ├── lib.rs          # Logika GitHub Releases API, cache in-memory 1 jam, & unit test
-│   └── main.rs         # Server Axum lokal untuk preview & pengujian
+│   └── main.rs         # Standalone Axum server + rust-embed untuk Vercel & lokal
 └── public/
     ├── index.html
     ├── styles.css
@@ -34,6 +31,8 @@ landing-page/
 
 ```powershell
 $env:CARGO_TARGET_DIR = "D:\zover-landing-target"
+$env:TEMP = "D:\zover-temp"
+$env:TMP = "D:\zover-temp"
 cargo run --bin zover-landing
 ```
 
@@ -43,5 +42,7 @@ Buka `http://127.0.0.1:3000`.
 
 ```powershell
 $env:CARGO_TARGET_DIR = "D:\zover-landing-target"
+$env:TEMP = "D:\zover-temp"
+$env:TMP = "D:\zover-temp"
 cargo test --lib
 ```

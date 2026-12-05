@@ -27,7 +27,10 @@ async fn main() {
         .route("/download", get(redirect_download))
         .fallback(static_handler);
 
+    #[cfg(target_os = "windows")]
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    #[cfg(not(target_os = "windows"))]
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
     println!("ZoVer Landing Page berjalan di http://{}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr)
@@ -40,7 +43,7 @@ async fn api_version() -> impl IntoResponse {
     (
         [(
             header::CACHE_CONTROL,
-            "public, max-age=3600, stale-while-revalidate=86400",
+            "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
         )],
         Json(get_latest_version().await),
     )
@@ -50,17 +53,21 @@ async fn api_downloads() -> impl IntoResponse {
     (
         [(
             header::CACHE_CONTROL,
-            "public, max-age=3600, stale-while-revalidate=86400",
+            "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
         )],
         Json(get_total_downloads().await),
     )
 }
 
-async fn redirect_download() -> Redirect {
-    match resolve_download_redirect().await {
-        Some(url) => Redirect::temporary(&url),
-        None => Redirect::temporary("/?download=pending#download"),
-    }
+async fn redirect_download() -> impl IntoResponse {
+    let (target, cache_ctrl) = match resolve_download_redirect().await {
+        Some(url) => (url, "public, s-maxage=300, stale-while-revalidate=3600"),
+        None => ("/?download=pending#download".to_string(), "no-store"),
+    };
+    (
+        [(header::CACHE_CONTROL, cache_ctrl)],
+        Redirect::temporary(&target),
+    )
 }
 
 async fn static_handler(uri: Uri) -> impl IntoResponse {
@@ -76,6 +83,12 @@ async fn static_handler(uri: Uri) -> impl IntoResponse {
             .unwrap();
     }
 
+    let cache_ctrl = if rel.starts_with("assets/") {
+        "public, max-age=86400, s-maxage=86400"
+    } else {
+        "public, max-age=300, s-maxage=3600"
+    };
+
     let disk_path = Path::new("public").join(&rel);
     if disk_path.is_file() {
         if let Ok(bytes) = std::fs::read(&disk_path) {
@@ -83,6 +96,7 @@ async fn static_handler(uri: Uri) -> impl IntoResponse {
             return Response::builder()
                 .status(StatusCode::OK)
                 .header(header::CONTENT_TYPE, mime.as_ref())
+                .header(header::CACHE_CONTROL, cache_ctrl)
                 .body(Body::from(bytes))
                 .unwrap();
         }
@@ -93,6 +107,7 @@ async fn static_handler(uri: Uri) -> impl IntoResponse {
         return Response::builder()
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, mime.as_ref())
+            .header(header::CACHE_CONTROL, cache_ctrl)
             .body(Body::from(embedded.data))
             .unwrap();
     }

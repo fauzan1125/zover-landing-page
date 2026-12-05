@@ -1,6 +1,3 @@
 {
-  "outputDirectory": "public",
-  "rewrites": [
-    { "source": "/download", "destination": "/api/download" }
-  ]
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }
